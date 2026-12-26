@@ -1,3 +1,4 @@
-Duyuru!
-Yeni güncelleme yakında gelecek.
-Beyaz eşya tamiri ile ilgili https://tamirciustam.com/ ziyaret edebilirsiniz.
+Yeni sürüm hakkında
+Logolar yenilendi.
+Sorun yaşarsanız bize yazın.
+link: https://github.com/erennynn/faros/releases
