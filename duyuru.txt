@@ -1,4 +1,3 @@
-Yeni sürüm hakkında
-Logolar yenilendi.
-Sorun yaşarsanız bize yazın.
-link: https://github.com/erennynn/faros/releases
+yeni logumuz yayında
+eksikleri varsa bize web sitemiz üzerinde yazın.
+link: https://www.tamirciustam.com
