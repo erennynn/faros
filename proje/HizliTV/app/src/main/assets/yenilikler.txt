@@ -1,0 +1,7 @@
+📺 TOD ekranı eklendi: ana ekrandaki TOD kutusundan doğrudan açabilirsiniz.
+🎧 Android Auto'dan çıksanız bile medya sesleri çalmaya devam ediyor, müziğiniz yarıda kesilmiyor.
+🪟 Oynatıcıdayken sağ üstteki ana sayfa düğmesine basınca oynatıcı kapanmaz: ana ekranda küçük bir pencere olarak çalmaya devam eder.
+🧹 Ana ekrandaki "Hepsini kapat" tuşu artık açık olan tüm medyaları tek dokunuşla kapatıyor.
+⭐ Canlı TV favorileri artık kanal adına da bağlı: liste güncellenip linkler değişse bile favorileriniz silinmiyor.
+⚡ Canlı TV kanalları daha hızlı açılıyor.
+🔍 Yeni ayar: Ayarlar > Simge boyutu. Ana ekrandaki simgeleri, yazıları ve saat/hava widget'larını beş kademede (%70 ile %150) küçültüp büyütebilirsiniz.

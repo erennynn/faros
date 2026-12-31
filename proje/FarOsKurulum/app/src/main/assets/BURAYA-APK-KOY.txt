@@ -1,0 +1,2 @@
+FarOs Player'ın derlenmiş APK'sını bu klasöre "app.apk" adıyla koyun.
+Tek parça (universal) APK olmalı; split/AAB paketleri Android Auto'da görünmez.

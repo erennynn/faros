@@ -1,0 +1,16 @@
+[versions]
+agp = "9.5.1"
+coreKtx = "1.19.1"
+hiddenapibypass = "6.2"
+kotlin = "2.4.21"
+shizuku = "13.1.5"
+
+[libraries]
+api = { group = "dev.rikka.shizuku", name = "api", version.ref = "shizuku" }
+provider = { group = "dev.rikka.shizuku", name = "provider", version.ref = "shizuku" }
+core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
+hiddenapibypass = { module = "org.lsposed.hiddenapibypass:hiddenapibypass", version.ref = "hiddenapibypass" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+jetbrains-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }

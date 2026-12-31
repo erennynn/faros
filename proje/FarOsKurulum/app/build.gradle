@@ -1,0 +1,76 @@
+plugins {
+    alias libs.plugins.android.application
+    alias libs.plugins.jetbrains.kotlin.android
+}
+
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
+// GitHub derlemesinde sürüm numarası otomatik artar (-Pvc=…)
+def vc = Integer.parseInt((project.findProperty('vc') ?: '1').toString())
+def ks = System.getenv('KS_FILE')
+
+android {
+    compileSdk = 37
+    namespace 'tr.hizli.kurulum'
+
+    defaultConfig {
+        applicationId "tr.hizli.kurulum"
+        minSdk 26
+        targetSdk 37
+        versionCode vc
+        versionName "1.0.${vc}"
+    }
+
+    buildFeatures { aidl true }
+
+    signingConfigs {
+        release {
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('KS_PASS')
+                keyAlias 'faros'
+                keyPassword System.getenv('KS_PASS')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            // GitHub'da faros.jks ile, bilgisayarda (anahtar yoksa) debug imzası ile
+            signingConfig ks ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    lint { checkReleaseBuilds false; abortOnError false }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    applicationVariants.all { variant ->
+        variant.outputs.all { outputFileName = "FarOs-Kurulum-v${variant.versionName}.apk" }
+    }
+}
+
+kotlin {
+    compilerOptions { jvmTarget = JvmTarget.JVM_17 }
+}
+
+// Gömülecek APK yoksa derleme net bir mesajla durur
+tasks.register('checkEmbeddedApk') {
+    doLast {
+        if (!file('src/main/assets/app.apk').exists())
+            throw new GradleException("app/src/main/assets/app.apk bulunamadı. Önce FarOs Player'ı derleyip APK'sını oraya app.apk adıyla koyun.")
+    }
+}
+tasks.matching { it.name == 'preBuild' }.configureEach { dependsOn 'checkEmbeddedApk' }
+
+dependencies {
+    implementation libs.core.ktx
+    implementation libs.hiddenapibypass
+    implementation libs.api
+    implementation libs.provider
+}

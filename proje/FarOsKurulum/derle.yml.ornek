@@ -1,0 +1,71 @@
+name: Derle
+
+# ===== LISTE ADRESLERI: sadece tirnak icindeki linkleri degistirin =====
+env:
+  TV_URL: "https://antensiztv.com.tr/turktv.m3u"
+  FILM_URL: ""
+  # Bos birakilirsa uygulamanin icindeki radyo listesi kullanilir
+  RADIO_URL: ""
+# ======================================================================
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  derle:
+    runs-on: ubuntu-latest
+    env:
+      KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Projeyi ac
+        run: unzip -q -o proje.zip -d proje
+
+      - name: Imza anahtari
+        env:
+          KS_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          if [ -z "$KS_PASS" ] || [ -z "$KS_B64" ]; then echo "::error::KEYSTORE_PASSWORD veya KEYSTORE_B64 secret tanimli degil"; exit 1; fi
+          echo "$KS_B64" | base64 -d > "$GITHUB_WORKSPACE/proje/faros.jks"
+          echo "KS_FILE=$GITHUB_WORKSPACE/proje/faros.jks" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: FarOs Player derle
+        working-directory: proje/HizliTV
+        run: gradle assembleRelease -Pvc=${{ github.run_number }} --no-daemon --stacktrace
+
+      - name: APK'yi kurulum paketine koy
+        run: cp proje/HizliTV/app/build/outputs/apk/release/app-release.apk proje/FarOsKurulum/app/src/main/assets/app.apk
+
+      - name: Kurulum uygulamasini derle
+        working-directory: proje/FarOsKurulum
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease -Pvc=${{ github.run_number }} --no-daemon --stacktrace
+
+      - name: Dosyalari hazirla
+        run: |
+          mkdir out
+          cp proje/HizliTV/app/build/outputs/apk/release/app-release.apk out/FarOs-Player.apk
+          cp proje/FarOsKurulum/app/build/outputs/apk/release/*.apk out/FarOs-Kurulum.apk
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ github.run_number }}
+          name: Surum ${{ github.run_number }}
+          files: out/*.apk
+          make_latest: true
