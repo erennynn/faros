@@ -53,9 +53,23 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: FarOs Player derle
+            - name: FarOs Player derle
         working-directory: proje/HizliTV
-        run: gradle assembleRelease -Pvc=${{ github.run_number }} --no-daemon --stacktrace
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("app/src/main/res/drawable-nodpi/gauge_neon_base.png")
+          if p.exists():
+              raw = p.read_bytes()
+              if not raw.startswith(b"\x89PNG\r\n\x1a\n"):
+                  try:
+                      from PIL import Image
+                      Image.open(p).convert("RGBA").save(p, format="PNG", optimize=True)
+                  except Exception:
+                      p.unlink()
+          PY
+          gradle assembleRelease -Pvc=${{ github.run_number }} --no-daemon --stacktrace
+
 
       - name: APK'yi kurulum paketine koy
         run: cp proje/HizliTV/app/build/outputs/apk/release/app-release.apk proje/FarOsKurulum/app/src/main/assets/app.apk
