@@ -1,20 +1,14 @@
 name: Derle
 
-# ===== LISTE ADRESLERI: sadece tirnak icindeki linkleri degistirin =====
 env:
   TV_URL: "https://raw.githubusercontent.com/osmanek93/manos-list/refs/heads/main/turk_kanallar_yasal.m3u"
   FILM_URL: "https://raw.githubusercontent.com/GitLatte/patr0n/refs/heads/site/lists/power-sinema.m3u"
-  # Bos birakilirsa uygulamanin icindeki radyo listesi kullanilir
   RADIO_URL: ""
-  # Yeni video bildirimi için YouTube kanal kimliği (boşsa bildirim kapalı)
   YT_CHANNEL: ""
-# ======================================================================
 
 on:
   push:
-    # main = herkese yayin, test = sadece sizin deneme surumunuz (kullanicilara bildirim gitmez)
     branches: [ main, test ]
-    # Sadece bu dosyalar degisirse derleme yapilmaz (yeni surum ve guncelleme bildirimi cikmaz)
     paths-ignore:
       - 'index.html'
       - 'duyuru.txt'
@@ -53,7 +47,7 @@ jobs:
         with:
           gradle-version: '8.7'
 
-            - name: FarOs Player derle
+      - name: FarOs Player derle
         working-directory: proje/HizliTV
         run: |
           python3 - <<'PY'
@@ -70,7 +64,6 @@ jobs:
           PY
           gradle assembleRelease -Pvc=${{ github.run_number }} --no-daemon --stacktrace
 
-
       - name: APK'yi kurulum paketine koy
         run: cp proje/HizliTV/app/build/outputs/apk/release/app-release.apk proje/FarOsKurulum/app/src/main/assets/app.apk
 
@@ -82,7 +75,7 @@ jobs:
 
       - name: Dosyalari hazirla
         run: |
-          mkdir out
+          mkdir -p out
           cp proje/HizliTV/app/build/outputs/apk/release/app-release.apk out/FarOs-Player.apk
           cp proje/FarOsKurulum/app/build/outputs/apk/release/*.apk out/FarOs-Kurulum.apk
 
