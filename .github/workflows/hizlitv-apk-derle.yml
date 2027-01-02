@@ -24,14 +24,49 @@ jobs:
       - name: Gradle cache
         uses: gradle/actions/setup-gradle@v4
 
+      - name: SDK, wrapper ve Manifest izinlerini hazirla
+        run: |
+          SDK_PATH="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          echo "sdk.dir=${SDK_PATH}" > HizliTV/local.properties
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+
+          if [ ! -f "HizliTV/gradlew" ] && [ -f "FarOsKurulum/gradlew" ]; then
+            cp FarOsKurulum/gradlew HizliTV/gradlew
+          fi
+
+          if [ ! -f "HizliTV/gradle/wrapper/gradle-wrapper.jar" ] && [ -f "FarOsKurulum/gradle/wrapper/gradle-wrapper.jar" ]; then
+            mkdir -p HizliTV/gradle/wrapper
+            cp FarOsKurulum/gradle/wrapper/gradle-wrapper.jar HizliTV/gradle/wrapper/gradle-wrapper.jar
+          fi
+
+          python3 - <<'PY'
+          from pathlib import Path
+          manifest = Path("HizliTV/app/src/main/AndroidManifest.xml")
+          if manifest.exists():
+              text = manifest.read_text(encoding="utf-8")
+              perms = [
+                  'android.permission.ACCESS_FINE_LOCATION',
+                  'android.permission.ACCESS_COARSE_LOCATION',
+                  'android.permission.INTERNET',
+              ]
+              missing = [
+                  f'    <uses-permission android:name="{p}" />'
+                  for p in perms
+                  if p not in text
+              ]
+              if missing and "<application" in text:
+                  text = text.replace("<application", "\n".join(missing) + "\n\n    <application", 1)
+                  manifest.write_text(text, encoding="utf-8")
+          PY
+
       - name: Debug APK derle
         working-directory: HizliTV
         run: |
           if [ -f "./gradlew" ]; then
             chmod +x ./gradlew
-            ./gradlew assembleDebug --stacktrace
+            ./gradlew assembleDebug --no-daemon --stacktrace
           else
-            gradle assembleDebug --stacktrace
+            gradle assembleDebug --no-daemon --stacktrace
           fi
 
       - name: APK yukle
