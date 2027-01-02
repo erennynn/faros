@@ -12,6 +12,9 @@ jobs:
       - name: Depoyu al
         uses: actions/checkout@v4
 
+      - name: Proje arsivini ac
+        run: unzip -q -o proje.zip -d .
+
       - name: JDK 17 kur
         uses: actions/setup-java@v4
         with:
